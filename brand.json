@@ -1,0 +1,12 @@
+{
+  "logo_path": "assets/logo.png",
+  "primary_color": "#1F2A44",
+  "secondary_color": "#28BF9D",
+  "accent_color": "#28BF9D",
+  "background_color": "#F5F7FA",
+  "text_color": "#2E2E2E",
+  "heading_font": "Inter",
+  "body_font": "Inter",
+  "font_source": "google",
+  "company_name": "Legalease"
+}

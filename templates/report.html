@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ analysis.business_name }} — Competitor Analysis</title>
+  <style>
+    /* ── Brand tokens ──────────────────────────────────── */
+    {{ css_variables }}
+
+    /* ── Google Fonts ──────────────────────────────────── */
+    {% if brand.font_source == "google" %}
+    @import url('https://fonts.googleapis.com/css2?family={{ brand.heading_font | replace(" ", "+") }}:wght@400;600;700&display=swap');
+    {% endif %}
+
+    /* ── Page layout ───────────────────────────────────── */
+    @page {
+      size: A4;
+      margin: 20mm 18mm 24mm 18mm;
+      @bottom-center {
+        content: element(page-footer);
+        height: 14mm;
+      }
+    }
+    @page cover {
+      margin: 0;
+      @bottom-center { content: none; }
+    }
+
+    /* ── Reset ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--body-font);
+      font-size: 9.5pt;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+
+    /* ── Running footer ────────────────────────────────── */
+    #page-footer {
+      position: running(page-footer);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--secondary);
+      padding-top: 4px;
+      font-size: 7.5pt;
+      color: #888;
+    }
+    #page-footer .footer-logo img { height: 18px; }
+    #page-footer .footer-logo span { font-weight: 600; color: var(--primary); font-size: 8pt; }
+    #page-footer .footer-right { text-align: right; }
+    .page-number::after { content: counter(page); }
+
+    /* ── Cover page ────────────────────────────────────── */
+    .cover {
+      page: cover;
+      height: 297mm;
+      display: flex;
+      flex-direction: column;
+      background: var(--primary);
+      color: #fff;
+      padding: 52px 56px;
+    }
+    .cover-logo {
+      margin-bottom: auto;
+    }
+    .cover-logo img { height: 48px; filter: brightness(0) invert(1); }
+    .cover-logo .logo-text {
+      font-family: var(--heading-font);
+      font-size: 22pt;
+      font-weight: 700;
+      color: #fff;
+    }
+    .cover-body {
+      margin-bottom: 48px;
+    }
+    .cover-eyebrow {
+      font-size: 9pt;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--secondary);
+      margin-bottom: 16px;
+    }
+    .cover-title {
+      font-family: var(--heading-font);
+      font-size: 32pt;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+    .cover-subtitle {
+      font-size: 11pt;
+      opacity: 0.75;
+      margin-bottom: 36px;
+    }
+    .cover-meta {
+      display: flex;
+      gap: 40px;
+    }
+    .cover-meta-item label {
+      display: block;
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.55;
+      margin-bottom: 4px;
+    }
+    .cover-meta-item span {
+      font-size: 10pt;
+      font-weight: 600;
+    }
+    .cover-footer {
+      border-top: 1px solid rgba(255,255,255,0.2);
+      padding-top: 20px;
+      font-size: 7.5pt;
+      opacity: 0.45;
+    }
+
+    /* ── Section headings ──────────────────────────────── */
+    h1 {
+      font-family: var(--heading-font);
+      font-size: 18pt;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--secondary);
+    }
+    h2 {
+      font-family: var(--heading-font);
+      font-size: 13pt;
+      font-weight: 600;
+      color: var(--primary);
+      margin: 24px 0 10px;
+    }
+    h3 {
+      font-family: var(--heading-font);
+      font-size: 10.5pt;
+      font-weight: 600;
+      color: var(--secondary);
+      margin: 16px 0 8px;
+    }
+    p { margin-bottom: 10px; }
+
+    /* ── Page sections ─────────────────────────────────── */
+    .section {
+      page-break-before: always;
+      padding-top: 4mm;
+    }
+    .section:first-of-type { page-break-before: avoid; }
+
+    /* ── Stat boxes (pricing landscape) ───────────────── */
+    .stat-grid {
+      display: flex;
+      gap: 12px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    .stat-box {
+      flex: 1;
+      min-width: 120px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+    .stat-box .stat-label {
+      font-size: 7pt;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.65;
+      margin-bottom: 6px;
+    }
+    .stat-box .stat-value {
+      font-family: var(--heading-font);
+      font-size: 11pt;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    /* ── Competitor card ───────────────────────────────── */
+    .competitor-card {
+      page-break-inside: avoid;
+      border: 1px solid #e4e8ed;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .competitor-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .competitor-name {
+      font-family: var(--heading-font);
+      font-size: 12pt;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .competitor-url {
+      font-size: 7.5pt;
+      color: #888;
+      margin-top: 2px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 7pt;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .badge-green { background: #d4f4e0; color: #1a7a40; }
+    .badge-yellow { background: #fff3cd; color: #856404; }
+    .badge-red { background: #fde8e8; color: #9b1c1c; }
+    .badge-grey { background: #f0f0f0; color: #555; }
+
+    /* ── Pricing table ─────────────────────────────────── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.5pt;
+      margin: 10px 0 14px;
+    }
+    thead tr {
+      background: var(--primary);
+      color: #fff;
+    }
+    th {
+      text-align: left;
+      padding: 7px 10px;
+      font-weight: 600;
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #edf0f3;
+      vertical-align: top;
+    }
+    tbody tr:nth-child(even) { background: #f8f9fb; }
+    .features-list { margin: 0; padding-left: 14px; }
+    .features-list li { margin-bottom: 2px; }
+
+    .competitor-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+      font-size: 8pt;
+    }
+    .meta-chip {
+      background: #f0f4f8;
+      border-radius: 4px;
+      padding: 3px 9px;
+      color: #445;
+    }
+    .meta-chip strong { color: var(--primary); }
+
+    .positioning-note {
+      background: #f7f9fc;
+      border-left: 3px solid var(--secondary);
+      padding: 8px 12px;
+      font-size: 8.5pt;
+      color: #445;
+      border-radius: 0 4px 4px 0;
+      margin-top: 10px;
+    }
+
+    .confidence-bar {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+    .confidence-high { background: #22c55e; }
+    .confidence-medium { background: #f59e0b; }
+    .confidence-low { background: #ef4444; }
+
+    /* ── Bullet lists (gaps / recommendations) ─────────── */
+    .insight-list {
+      list-style: none;
+      padding: 0;
+    }
+    .insight-list li {
+      display: flex;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #edf0f3;
+      font-size: 9pt;
+    }
+    .insight-list li:last-child { border-bottom: none; }
+    .insight-list li::before {
+      content: "→";
+      color: var(--accent);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ── Warnings box ──────────────────────────────────── */
+    .warnings-box {
+      background: #fff8e6;
+      border: 1px solid #f59e0b;
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-top: 20px;
+    }
+    .warnings-box h3 {
+      color: #92400e;
+      margin-top: 0;
+    }
+    .warnings-box ul {
+      padding-left: 18px;
+      font-size: 8.5pt;
+      color: #78350f;
+    }
+    .warnings-box ul li { margin-bottom: 4px; }
+
+    /* ── No pricing notice ─────────────────────────────── */
+    .no-pricing-notice {
+      background: #f8f9fb;
+      border: 1px dashed #ccc;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 8.5pt;
+      color: #888;
+      margin: 8px 0 14px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Running footer (appears on all non-cover pages) -->
+<div id="page-footer">
+  <div class="footer-logo">
+    {% if logo_data_uri %}
+      <img src="{{ logo_data_uri }}" alt="{{ brand.company_name }}">
+    {% else %}
+      <span>{{ brand.company_name }}</span>
+    {% endif %}
+  </div>
+  <div class="footer-right">
+    Confidential &nbsp;·&nbsp; Page <span class="page-number"></span>
+  </div>
+</div>
+
+<!-- ── COVER ───────────────────────────────────────────── -->
+<div class="cover">
+  <div class="cover-logo">
+    {% if logo_data_uri %}
+      <img src="{{ logo_data_uri }}" alt="{{ brand.company_name }}">
+    {% else %}
+      <div class="logo-text">{{ brand.company_name }}</div>
+    {% endif %}
+  </div>
+
+  <div class="cover-body">
+    <div class="cover-eyebrow">Competitive Intelligence Report</div>
+    <div class="cover-title">Competitor Pricing<br>Analysis</div>
+    <div class="cover-subtitle">{{ analysis.report_period }}</div>
+    <div class="cover-meta">
+      <div class="cover-meta-item">
+        <label>Prepared for</label>
+        <span>{{ analysis.business_name }}</span>
+      </div>
+      <div class="cover-meta-item">
+        <label>Competitors analyzed</label>
+        <span>{{ analysis.competitors | length }}</span>
+      </div>
+      <div class="cover-meta-item">
+        <label>Report period</label>
+        <span>{{ analysis.report_period }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    Confidential — For internal use only. Pricing data sourced from public-facing websites and may change at any time.
+  </div>
+</div>
+
+<!-- ── EXECUTIVE SUMMARY ───────────────────────────────── -->
+<div class="section">
+  <h1>Executive Summary</h1>
+  <p>{{ analysis.executive_summary }}</p>
+
+  <!-- Pricing landscape stat boxes -->
+  {% set landscape = analysis.pricing_landscape %}
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="stat-label">Lowest entry price</div>
+      <div class="stat-value">{{ landscape.lowest_entry_price }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Highest entry price</div>
+      <div class="stat-value">{{ landscape.highest_entry_price }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Dominant model</div>
+      <div class="stat-value">{{ landscape.dominant_model }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Free tier prevalence</div>
+      <div class="stat-value">{{ landscape.free_tier_prevalence }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── COMPETITOR DEEP DIVES ───────────────────────────── -->
+<div class="section">
+  <h1>Competitor Pricing Deep Dives</h1>
+
+  {% for c in analysis.competitors %}
+  <div class="competitor-card">
+    <div class="competitor-header">
+      <div>
+        <div class="competitor-name">
+          {{ c.name }}
+          {% if c.free_tier %}
+            <span class="badge badge-green">Free tier</span>
+          {% endif %}
+          {% if c.free_trial %}
+            <span class="badge badge-yellow">Free trial</span>
+          {% endif %}
+          {% if c.pricing_transparency == "none" %}
+            <span class="badge badge-red">No public pricing</span>
+          {% endif %}
+        </div>
+        <div class="competitor-url">{{ c.pricing_url }}</div>
+      </div>
+      <div style="font-size:7.5pt; color:#888; text-align:right;">
+        <span class="confidence-bar confidence-{{ c.data_confidence }}"></span>
+        {{ c.data_confidence | capitalize }} confidence
+      </div>
+    </div>
+
+    {% if c.tiers %}
+    <table>
+      <thead>
+        <tr>
+          <th>Plan</th>
+          <th>Price</th>
+          <th>Per</th>
+          <th>Key features</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tier in c.tiers %}
+        <tr>
+          <td><strong>{{ tier.name }}</strong></td>
+          <td>{{ tier.price }}</td>
+          <td>{{ tier.price_per }}</td>
+          <td>
+            {% if tier.key_features %}
+            <ul class="features-list">
+              {% for f in tier.key_features %}
+              <li>{{ f }}</li>
+              {% endfor %}
+            </ul>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="no-pricing-notice">Pricing not publicly available — contact sales required.</div>
+    {% endif %}
+
+    <div class="competitor-meta">
+      <span class="meta-chip"><strong>Model:</strong> {{ c.pricing_model }}</span>
+      <span class="meta-chip"><strong>Annual discount:</strong> {{ c.annual_discount }}</span>
+      <span class="meta-chip"><strong>Enterprise:</strong> {{ c.enterprise_pricing }}</span>
+    </div>
+
+    {% if c.positioning_note %}
+    <div class="positioning-note">{{ c.positioning_note }}</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<!-- ── GAPS & OPPORTUNITIES ────────────────────────────── -->
+<div class="section">
+  <h1>Gaps &amp; Opportunities</h1>
+  <p>Based on the pricing landscape analysis, the following opportunities were identified for {{ analysis.business_name }}:</p>
+  <ul class="insight-list">
+    {% for gap in analysis.gaps_and_opportunities %}
+    <li>{{ gap }}</li>
+    {% endfor %}
+  </ul>
+
+  <h2 style="margin-top: 28px;">Positioning Recommendations</h2>
+  <ul class="insight-list">
+    {% for rec in analysis.positioning_recommendations %}
+    <li>{{ rec }}</li>
+    {% endfor %}
+  </ul>
+
+  {% if analysis.data_warnings %}
+  <div class="warnings-box">
+    <h3>Data Warnings</h3>
+    <ul>
+      {% for w in analysis.data_warnings %}
+      <li>{{ w }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+
+</body>
+</html>

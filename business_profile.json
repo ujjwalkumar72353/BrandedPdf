@@ -1,0 +1,17 @@
+{
+  "business_name": "Legalease",
+  "industry": "Legal Services Marketplace",
+  "description": "Legalease is an online marketplace that connects individual consumers with lawyers and legal professionals, making legal help accessible to everyday people.",
+  "value_proposition": "No legal expertise needed — Legalease makes finding and working with a lawyer as simple as booking any other service, with a plain-English interface anyone can use.",
+  "target_market": "Individual consumers who need affordable, accessible legal help without navigating complex legal systems or expensive attorney hourly rates.",
+  "website_url": "https://legalease.com",
+  "known_competitors": [
+    {"name": "LegalZoom", "url": "https://www.legalzoom.com"},
+    {"name": "Rocket Lawyer", "url": "https://www.rocketlawyer.com"},
+    {"name": "Avvo", "url": "https://www.avvo.com"},
+    {"name": "LawDepot", "url": "https://www.lawdepot.com"},
+    {"name": "Lawpath", "url": "https://lawpath.com"},
+    {"name": "LegalShield", "url": "https://www.legalshield.com"}
+  ],
+  "max_competitors_to_analyze": 6
+}
